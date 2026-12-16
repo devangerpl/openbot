@@ -1015,6 +1015,8 @@ export async function runCommand(
         await tabReleased(id).catch(() => undefined);
         await chrome.tabs.remove(id);
         return result("Closed the tab.", null);
+      default:
+        throw new BrowserCommandError("failed", "Unknown browser command.");
     }
   } catch (error) {
     if (!(error instanceof DialogBlocks)) throw error;
