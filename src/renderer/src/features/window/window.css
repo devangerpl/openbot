@@ -601,6 +601,11 @@
   padding-block: var(--top-row-padding-block, 0);
 }
 
+/* The side panel toggle sits at the end of the panel, so it keeps clear of the Windows window buttons too. */
+.app-window > .app-frame-edge-layout .side-panel-toggle-slot {
+  padding-inline-end: calc(var(--openbot-space-2) + var(--openbot-space-1) + var(--window-controls-end, 0px));
+}
+
 @media (hover: hover) and (pointer: fine) {
   .app-window > .app-frame-edge-layout .conversation-header :is(.provider-model-trigger, .header-panel-toggle):hover,
   .app-window > .app-frame-edge-layout .side-panel-toggle-slot > .side-panel-toggle:hover {
