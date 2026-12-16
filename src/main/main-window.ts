@@ -80,7 +80,13 @@ import type { RemoteWorkflowError } from "./remote-service-effects";
 import { sendToRenderer } from "./renderer-ipc";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 import type { UpdateService } from "./update-service";
-import { followWindowGlass, glassWindowOptions } from "./window-appearance";
+import {
+  followTitleBarOverlay,
+  followWindowGlass,
+  glassWindowOptions,
+  resizeTitleBarOverlay,
+  titleBarWindowOptions,
+} from "./window-appearance";
 import { followWindowButtonSide, WINDOW_BUTTON_INSET } from "./window-buttons";
 
 const MAIN_WINDOW_DARK_BACKGROUND = "#0b0d0e";
@@ -332,6 +338,7 @@ export function createMainWindowController({
     if (!interfaceSize || window.isDestroyed()) return;
     const zoom = desktopLayoutZoomFactor(window.getContentBounds().width, interfaceSize.zoomFactor);
     if (window.webContents.getZoomFactor() !== zoom) window.webContents.setZoomFactor(zoom);
+    resizeTitleBarOverlay(window);
   }
 
   function createWindow(): BrowserWindow {
@@ -357,6 +364,7 @@ export function createMainWindowController({
       ...(process.platform === "darwin"
         ? { titleBarStyle: "hidden" as const, trafficLightPosition: WINDOW_BUTTON_INSET }
         : {}),
+      ...titleBarWindowOptions("frame"),
       webPreferences: {
         preload: join(__dirname, "../preload/index.cjs"),
         contextIsolation: true,
@@ -369,6 +377,7 @@ export function createMainWindowController({
     });
     hideMenuBar(window);
     followWindowGlass(window, MAIN_WINDOW_DARK_BACKGROUND);
+    followTitleBarOverlay(window, "frame");
 
     window.once("ready-to-show", () => {
       performance.mark("openbot:window-ready");
@@ -505,6 +514,8 @@ export function createMainWindowController({
     minWidth: number;
     minHeight: number;
     onClosed: () => void;
+    /** Draws the Windows window buttons over the top row (chat window only; email and dashboard keep the native bar). */
+    overlayTitleBar?: boolean;
   }): BrowserWindow {
     const window = new BrowserWindow({
       width: options.width,
@@ -517,6 +528,7 @@ export function createMainWindowController({
       ...(process.platform === "darwin"
         ? { titleBarStyle: "hidden" as const, trafficLightPosition: WINDOW_BUTTON_INSET }
         : {}),
+      ...(options.overlayTitleBar ? titleBarWindowOptions("canvas") : {}),
       webPreferences: {
         preload: join(__dirname, "../preload/index.cjs"),
         contextIsolation: true,
@@ -528,6 +540,7 @@ export function createMainWindowController({
     });
     hideMenuBar(window);
     followWindowGlass(window, MAIN_WINDOW_DARK_BACKGROUND);
+    if (options.overlayTitleBar) followTitleBarOverlay(window, "canvas");
     window.once("ready-to-show", () => window.show());
     window.on("closed", options.onClosed);
     window.webContents.on("render-process-gone", () => {
@@ -540,6 +553,7 @@ export function createMainWindowController({
     window.webContents.on("did-navigate", () => {
       const interfaceSize = getServices()?.interfaceSize;
       if (interfaceSize) window.webContents.setZoomFactor(interfaceSize.zoomFactor);
+      resizeTitleBarOverlay(window);
     });
     attachAppInput(window, getServices, getTranslate, { closesBrowserTabs: false, quitShortcut });
     allowPinchZoom(window.webContents);
@@ -565,6 +579,7 @@ export function createMainWindowController({
       height: 760,
       minWidth: 380,
       minHeight: 480,
+      overlayTitleBar: true,
       onClosed: () => {
         if (chatWindows.get(key)?.window === window) chatWindows.delete(key);
         announceChatWindows();
@@ -689,7 +704,10 @@ export function createMainWindowController({
         applyMainWindowZoom(holder.current);
         applyMainWindowMinimumSize(holder.current);
       }
-      for (const window of secondaryWindowList()) window.webContents.setZoomFactor(zoomFactor);
+      for (const window of secondaryWindowList()) {
+        window.webContents.setZoomFactor(zoomFactor);
+        resizeTitleBarOverlay(window);
+      }
     },
     chatWindowTarget: (window: BrowserWindow) =>
       [...chatWindows.values()].find((chat) => chat.window === window)?.target ?? null,
