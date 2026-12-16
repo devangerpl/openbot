@@ -69,5 +69,6 @@ export { terminalIpcHandlers } from "./terminal-handlers";
 export { updateIpcHandlers } from "./update-handlers";
 export { vaultIpcHandlers } from "./vault-handlers";
 export { voiceIpcHandlers } from "./voice-handlers";
+export { windowFrameIpcHandlers } from "./window-frame-handlers";
 export { wisperIpcHandlers } from "./wisper-handlers";
 export { workflowIpcHandlers } from "./workflow-handlers";

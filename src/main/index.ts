@@ -203,7 +203,7 @@ import {
   setInitialWindowGlass,
   setWindowAppearance,
 } from "./window-appearance";
-import { placeWindowButtons } from "./window-buttons";
+import { DRAWS_OWN_WINDOW_BUTTONS, placeWindowButtons, windowFrameState } from "./window-buttons";
 import { configureWindowsGpu, windowsGpuRelaunchArguments } from "./windows-gpu-recovery";
 import { clearWindowsNotifications } from "./windows-notification-history";
 import { restartOutsideWindowsPackage } from "./windows-package-restart";
@@ -1149,6 +1149,7 @@ async function registerIpcHandlers(
     updateIpcHandlers,
     vaultIpcHandlers,
     voiceIpcHandlers,
+    windowFrameIpcHandlers,
     workflowIpcHandlers,
   } = await (ipcHandlersModule ?? import("./ipc/all-ipc-handlers"));
   const getDialogParent = () =>
@@ -1239,6 +1240,14 @@ async function registerIpcHandlers(
       setXWayland: (enabled) => setAboveAppsXWayland(app.getPath("userData"), "agent-dock", enabled),
     }),
     ...browserDockIpcHandlers({ browserDock }),
+    ...windowFrameIpcHandlers({
+      drawsOwnButtons: DRAWS_OWN_WINDOW_BUTTONS,
+      appWindowOf: (sender) =>
+        [windowHolder.current, ...windows.getChatWindows()].find(
+          (window) => window !== null && !window.isDestroyed() && window.webContents === sender,
+        ) ?? null,
+      state: windowFrameState,
+    }),
     ...computerUseIpcHandlers({
       cuaDriver,
       mainRendererIds: () => agentDock.mainRendererIds,

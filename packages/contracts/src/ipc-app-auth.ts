@@ -590,6 +590,11 @@ export interface ChatWindowTarget {
 
 export type NavigationSwipeDirection = "back" | "forward";
 
+export interface WindowFrameState {
+  buttons: boolean;
+  maximized: boolean;
+}
+
 export interface EmailWindowTarget {
   serverId: string;
 }
