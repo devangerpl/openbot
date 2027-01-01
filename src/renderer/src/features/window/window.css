@@ -625,17 +625,8 @@
   );
 }
 
-/* The language button of the sign-in page sits under the top row, not under the Windows window buttons. */
-:root[data-openbot-window-buttons] .account-login-language {
-  top: calc(var(--window-buttons-height) + var(--openbot-space-2));
-}
-
 :root[data-openbot-window-buttons] .browser-full-top {
   padding-inline-end: var(--window-controls-end);
-}
-
-:root[data-openbot-window-buttons]:has(section.browser-full-view:not([hidden]) .browser-full-top) .window-buttons {
-  display: none;
 }
 
 :root[data-openbot-window-buttons] .wfn-hud-top {
